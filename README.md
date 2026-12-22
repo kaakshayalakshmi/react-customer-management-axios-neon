@@ -33,6 +33,24 @@ These data sources are separate. Switching servers does not migrate records.
 Never publish .env or put credentials in any VITE_ variable. Restart the
 corresponding process after changing environment settings.
 
+## How the Neon connection works
+
+React calls the local Express API through Axios. [database.js](server/database.js)
+uses the Neon serverless driver over HTTPS for Neon and the pg driver for local
+PostgreSQL. Both use the same parameterized queries. The server checks that it
+can read the customers table before it starts accepting requests.
+
+To verify a live connection, save a fictional customer in React. Run this query
+in the Neon SQL Editor after creating, editing and deleting the record. Replace
+the example PAN with the fictional PAN you used.
+
+```sql
+SELECT id, name, status FROM customers WHERE pan = 'ABCDE1234F';
+```
+
+Expect one row after creation, the same ID with the new name after editing,
+and zero rows after deletion. Refresh React between steps to check persistence.
+
 ## Follow one request
 
 1. CustomerForm validates the fields. The page passes the valid data to

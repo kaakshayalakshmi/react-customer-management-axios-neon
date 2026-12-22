@@ -1,15 +1,6 @@
 import express from "express";
 import cors from "cors";
-import pg from "pg";
-
-if (!process.env.DATABASE_URL) {
-  throw new Error("Set DATABASE_URL in .env before starting the Postgres API.");
-}
-
-// Keep dates as YYYY-MM-DD strings so time zones never shift a birthday.
-pg.types.setTypeParser(1082, (value) => value);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-pool.on("error", () => console.error("Database connection interrupted."));
+import { database } from "./database.js";
 
 const app = express();
 app.use(cors({ origin: "http://localhost:5173" }));
@@ -38,13 +29,13 @@ app.get("/customers", async (req, res) => {
   if (pan !== undefined && typeof pan !== "string") return res.sendStatus(400);
   const result =
     pan === undefined
-      ? await pool.query("SELECT * FROM customers ORDER BY id")
-      : await pool.query("SELECT * FROM customers WHERE pan = $1", [pan]);
+      ? await database.query("SELECT * FROM customers ORDER BY id")
+      : await database.query("SELECT * FROM customers WHERE pan = $1", [pan]);
   res.json(result.rows);
 });
 
 app.get("/customers/:id", async (req, res) => {
-  const result = await pool.query("SELECT * FROM customers WHERE id = $1", [
+  const result = await database.query("SELECT * FROM customers WHERE id = $1", [
     req.params.id,
   ]);
   if (!result.rowCount) return res.sendStatus(404);
@@ -52,7 +43,7 @@ app.get("/customers/:id", async (req, res) => {
 });
 
 app.post("/customers", readCustomer, async (req, res) => {
-  const result = await pool.query(
+  const result = await database.query(
     `INSERT INTO customers (name, pan, dob, mobile, email, address, status)
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
     res.locals.fields,
@@ -61,7 +52,7 @@ app.post("/customers", readCustomer, async (req, res) => {
 });
 
 app.put("/customers/:id", readCustomer, async (req, res) => {
-  const result = await pool.query(
+  const result = await database.query(
     `UPDATE customers SET name = $1, pan = $2, dob = $3, mobile = $4,
      email = $5, address = $6, status = $7 WHERE id = $8 RETURNING *`,
     [...res.locals.fields, req.params.id],
@@ -71,7 +62,7 @@ app.put("/customers/:id", readCustomer, async (req, res) => {
 });
 
 app.delete("/customers/:id", async (req, res) => {
-  const result = await pool.query("DELETE FROM customers WHERE id = $1", [
+  const result = await database.query("DELETE FROM customers WHERE id = $1", [
     req.params.id,
   ]);
   if (!result.rowCount) return res.sendStatus(404);
@@ -88,7 +79,12 @@ app.use((error, req, res, next) => {
   res.sendStatus(500);
 });
 
-await pool.query("SELECT id FROM customers LIMIT 0");
+try {
+  await database.query("SELECT id FROM customers LIMIT 0");
+} catch {
+  console.error("Cannot read customers. Check DATABASE_URL and server/schema.sql.");
+  process.exit(1);
+}
 app.listen(process.env.PORT || 3001, "localhost", () => {
   console.log("Customer API ready on localhost.");
 });

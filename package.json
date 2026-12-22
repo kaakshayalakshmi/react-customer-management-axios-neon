@@ -11,15 +11,16 @@
     "neon": "node --env-file=.env server/index.js"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "antd": "^5.29.3",
+    "axios": "^1.13.5",
+    "cors": "^2.8.5",
     "dayjs": "^1.11.23",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.6",
-    "axios": "^1.13.5",
-    "pg": "^8.16.3",
-    "express": "^5.1.0",
-    "cors": "^2.8.5"
+    "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
     "@types/react": "^18.3.33",
