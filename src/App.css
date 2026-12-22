@@ -1,0 +1,67 @@
+.brand,
+.bar {
+  display: flex;
+  align-items: center;
+  height: 68px;
+}
+.brand {
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+  padding-left: 26px;
+  letter-spacing: -0.7px;
+}
+.ant-layout-header.bar {
+  background: white;
+  padding: 0 5%;
+  justify-content: space-between;
+  font-size: 16px;
+  border-bottom: 1px solid #dde5ec;
+}
+.workspace {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 4%;
+}
+.workspace .ant-breadcrumb {
+  margin-bottom: 24px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.fields .ant-picker {
+  width: 100%;
+}
+.ant-descriptions-item-content {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .workspace {
+    padding: 28px 14px;
+  }
+  .workspace .ant-card-body {
+    padding: 14px;
+  }
+  .ant-layout-header.bar {
+    font-size: 14px;
+  }
+}
